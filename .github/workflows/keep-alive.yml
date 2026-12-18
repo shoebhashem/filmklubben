@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Check and resume Supabase if paused
         run: |
-          PROJECT_REF="ebgwrpsmpdrlbbrdrsvl"
+          PROJECT_REF="udqkjkwwwfcfofnvuibc"  # shared project (Sofiacirkel + film club)
 
           STATUS=$(curl -s \
             -H "Authorization: Bearer ${{ secrets.SUPABASE_ACCESS_TOKEN }}" \
