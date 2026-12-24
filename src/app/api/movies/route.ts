@@ -3,6 +3,7 @@ import { requireAdmin } from '@/lib/auth'
 import { getServiceClient, supabase } from '@/lib/supabase'
 import { extractFromTmdbOrImdb, isTmdbCompatibleUrl } from '@/lib/tmdb'
 import { extractMovieFromUrl } from '@/lib/ai-extract'
+import { MOVIES_CACHE_TAG, purgeMoviesCache } from '@/lib/cache'
 
 function slugify(title: string): string {
   return title
@@ -25,6 +26,8 @@ export async function GET() {
     headers: {
       // CDN caches for 60s; stale responses served for up to 5 min while revalidating in background
       'Cache-Control': 's-maxage=60, stale-while-revalidate=300',
+      // Lets add/delete purge this response from Netlify's CDN at once
+      'Netlify-Cache-Tag': MOVIES_CACHE_TAG,
     },
   })
 }
@@ -67,5 +70,6 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  await purgeMoviesCache()
   return NextResponse.json(data, { status: 201 })
 }
