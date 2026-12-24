@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAdmin } from '@/lib/auth'
 import { getServiceClient, supabase } from '@/lib/supabase'
+import { purgeMoviesCache } from '@/lib/cache'
 
 export async function GET(
   _req: NextRequest,
@@ -29,5 +30,6 @@ export async function DELETE(
   const { error } = await db.from('movies').delete().eq('id', id)
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+  await purgeMoviesCache()
   return new NextResponse(null, { status: 204 })
 }

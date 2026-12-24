@@ -35,7 +35,8 @@ export default function AdminPage() {
 
   async function loadMovies() {
     setLoading(true)
-    const data = await fetch('/api/movies').then((r) => r.json())
+    // Bypass the CDN and browser caches so the admin always sees the current list
+    const data = await fetch(`/api/movies?fresh=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json())
     setMovies(Array.isArray(data) ? data : [])
     setLoading(false)
   }
